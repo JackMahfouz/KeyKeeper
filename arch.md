@@ -10,8 +10,8 @@
 
 
 # Beta version:
-- in memory key value map
-- QL
+- in memory key value map [DONE]
+- QL [DONE] [BASIC]
 
 # Version 1.*:
 - SSTable

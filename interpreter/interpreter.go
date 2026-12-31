@@ -1,9 +1,11 @@
-package cli
+// Package interpreter turns command lines into QL command calls.
+package interpreter
 
 import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"unicode"
 
 	"github.com/JackMahfouz/KeyKeeper/QL"
@@ -23,10 +25,25 @@ type command struct {
 // 3- forking
 // 4- executing
 
-// Interpret parses a command line, looks up the command and runs it on st.
+// ErrUnknownCommand reports a command name that QL does not have.
+var ErrUnknownCommand = errors.New("unknown command")
+
+// Interpreter runs commands against one store. It is safe for concurrent
+// use, so every front end should share the same one.
+type Interpreter struct {
+	mu    sync.Mutex // the store's map is not safe for concurrent use
+	store *store.Store
+}
+
+// New returns an Interpreter that works on st.
+func New(st *store.Store) *Interpreter {
+	return &Interpreter{store: st}
+}
+
+// Interpret parses a command line, looks up the command and runs it.
 // The syntax is: name --arg value ...
 // for example: push --key jack --value "good programmer"
-func Interpret(st *store.Store, line string) (libs.Collection, error) {
+func (i *Interpreter) Interpret(line string) (libs.Collection, error) {
 	cmd, err := parse(line)
 	if err != nil {
 		return nil, err
@@ -34,9 +51,12 @@ func Interpret(st *store.Store, line string) (libs.Collection, error) {
 
 	run, ok := QL.Commands[cmd.name]
 	if !ok {
-		return nil, fmt.Errorf("unknown command %q", cmd.name)
+		return nil, fmt.Errorf("%w %q", ErrUnknownCommand, cmd.name)
 	}
-	return run(st, cmd.args)
+
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return run(i.store, cmd.args)
 }
 
 func parse(line string) (command, error) {
