@@ -11,7 +11,8 @@
 
 # Beta version:
 - in memory key value map [DONE]
-- QL [DONE] [BASIC]
+- QL [SEMI] [BASIC]
+- TTL 
 
 # Version 1.*:
 - SSTable
