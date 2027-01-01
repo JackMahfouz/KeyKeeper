@@ -11,7 +11,7 @@
 
 # Beta version:
 - in memory key value map [DONE]
-- QL [SEMI] [BASIC]
+- QL [DONE] [BASIC]
 - TTL 
 
 # Version 1.*:
@@ -23,3 +23,4 @@
 
 # Version 3.*:
 - Custom Config
+- advance QL (REGEX)
