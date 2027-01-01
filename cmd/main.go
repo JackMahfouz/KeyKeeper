@@ -44,7 +44,7 @@ func shell(in io.Reader, out io.Writer, exec *cli.Executor) error {
 		switch line := strings.TrimSpace(scanner.Text()); line {
 		case "":
 		case "exit", "quit":
-			fmt.Fprint("Buye!\n")
+			fmt.Fprint(out, "Buye!\n")
 			return nil
 		default:
 			if err := exec.Execute(line); err != nil {

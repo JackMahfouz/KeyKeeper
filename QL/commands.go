@@ -23,7 +23,7 @@ var Commands = map[string]Command{
 	"push": push,
 	"get" : get,
 	"alter": alter,
-	"del" : remove
+	"del" : remove,
 }
 
 // push adds args["key"] with args["value"] to the store.
@@ -39,10 +39,10 @@ func push(s *store.Store, args map[string]string) (libs.Collection, error) {
 	return toCollection(key, value), nil
 }
 
-func get(s *store.Store, args map[string]string) (libs.Collection. error) {
+func get(s *store.Store, args map[string]string) (libs.Collection, error) {
 	key, hasKey := args["key"]
 	if !hasKey {
-		return nil, errors.Ner("get: needs a key")
+		return nil, errors.New("get: needs a key")
 	}
 
 	value, err := s.Pop(key)
@@ -69,16 +69,14 @@ func alter(s * store.Store, args map[string]string) (libs.Collection, error) {
 func remove(s *store.Store, args map[string]string) (libs.Collection, error) {
 	key, hasKey := args["key"]
 	if !hasKey {
-		return nil, errors.Ner("get: needs a key")
+		return nil, errors.New("get: needs a key")
 	}
 
-	value, err := s.Remove(key)
-
-	if err != nil {
+	if err := s.Remove(key); err != nil {
 		return nil, err
 	}
 
-	return toCollection(key, value), nil
+	return toCollection(key, "Removed"), nil
 }
 
 // toCollection casts a stored pair to a libs.Collection.
