@@ -17,6 +17,7 @@
 # Version 1.*:
 - SSTable
 - LSMTree
+- concurrent ops
 
 # Version 2.*:
 - Journal
