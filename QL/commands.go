@@ -21,6 +21,7 @@ type Command func(s *store.Store, args map[string]string) (libs.Collection, erro
 // Commands maps each command name to its function.
 var Commands = map[string]Command{
 	"push": push,
+	"get" : get
 }
 
 // push adds args["key"] with args["value"] to the store.
@@ -35,6 +36,22 @@ func push(s *store.Store, args map[string]string) (libs.Collection, error) {
 	}
 	return toCollection(key, value), nil
 }
+
+func get(s *store.Store, args map[string]string) (libs.Collection. error) {
+	key, hasKey := args["key"]
+	if !hasKey {
+		return nil, errors.Ner("get: needs a key")
+	}
+
+	value, err := s.Pop(key)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return toCollection(key, value), nil
+}
+
 
 // toCollection casts a stored pair to a libs.Collection.
 func toCollection(key string, value string) libs.Collection {
