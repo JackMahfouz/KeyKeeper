@@ -1,43 +1,55 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"io"
+	"os"
+	"strings"
 
+	"github.com/JackMahfouz/KeyKeeper/cli"
+	"github.com/JackMahfouz/KeyKeeper/interpreter"
 	"github.com/JackMahfouz/KeyKeeper/store"
 )
 
+const (
+	version   = "beta"
+	developer = "Jack Isaac"
+	email     = "jackmahfouz766@gmail.com"
+	github    = "https://github.com/JackMahfouz"
+)
+
 func main() {
-	st := store.NewStore()
-
-	if err := st.Push("jack", "good programmer"); err != nil {
-		fmt.Println(err)
+	exec := cli.NewExecutor(interpreter.New(store.NewStore()), os.Stdout)
+	if err := shell(os.Stdin, os.Stdout, exec); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
+}
 
-	value, err := st.Pop("jack")
-	fmt.Println("test 1", value, err)
+// shell prints the banner, then runs one command per line until
+// "exit", "quit" or the end of input.
+func shell(in io.Reader, out io.Writer, exec *cli.Executor) error {
+	fmt.Fprintf(out, "KeyKeeper %s\nDeveloper: %s <%s>\nGitHub: %s\n", version, developer, email, github)
+	fmt.Fprintln(out, `Type "exit" or press Ctrl+D to leave.`)
 
-	if err := st.Update("jack", "is doing well"); err != nil {
-		fmt.Println(err)
+	scanner := bufio.NewScanner(in)
+	for {
+		fmt.Fprint(out, "> ")
+		if !scanner.Scan() {
+			fmt.Fprintln(out)
+			return scanner.Err()
+		}
+
+		switch line := strings.TrimSpace(scanner.Text()); line {
+		case "":
+		case "exit", "quit":
+			fmt.Fprint("Buye!\n")
+			return nil
+		default:
+			if err := exec.Execute(line); err != nil {
+				return err
+			}
+		}
 	}
-
-	value, err = st.Pop("jack")
-	fmt.Println("test 2", value, err)
-
-	if err := st.Update("jack1", "is doing well"); err != nil {
-		fmt.Println(err)
-	}
-
-	value, err = st.Pop("jack")
-	fmt.Println("test 3", value, err)
-
-	value, err = st.Pop("Jack")
-	fmt.Println("test 4", value, err)
-
-	if err := st.Remove("jack"); err != nil {
-		fmt.Println(err)
-	}
-
-	value, err = st.Pop("jack")
-	fmt.Println("test 5", value, err)
-	fmt.Println("hi i am keykeeper")
 }
